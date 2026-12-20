@@ -396,7 +396,7 @@ button,input{font:inherit}button{border:1px solid #00ddeb;background:linear-grad
   <button id="friendMode" class="subtle">FRIEND MATCH</button>
   <button id="instantCpuMatch" class="pink">CPU MATCH</button>
   <button id="onlineBack" class="subtle">戻る</button>
-</div><p class="menu-note">ランク：ルームIDで参加。自分と同じランク帯の相手とのみ対戦できます。<br>フリー：待ち時間終了後はCPU戦に切り替え可能<br>フレンド：ルームIDで友達と対戦</p></div></section>
+</div><p class="menu-note">ランク：ルームIDで参加。自分と同じランク帯の相手とのみ対戦できます。<br>フリー：プレイヤー同士の対戦（CPU戦なし）<br>フレンド：ルームIDで友達と対戦</p></div></section>
 <section id="lobby">
 <div class="lobby-box"><h2>ROOM MATCH</h2><div class="field"><label for="roomAttackRule">対戦ルールの希望</label><select id="roomAttackRule" style="width:100%;padding:11px;background:#07101c;border:1px solid #315064;border-radius:8px;color:#fff"><option value="items">アイテムあり</option><option value="noitems">アイテムなし</option></select><p class="muted" style="margin:6px 0 0">ホストとメンバーの希望が違う場合は、抽選で最終ルールを決定します。</p></div><div class="actions"><button id="createRoom">ルームを作成</button></div><p class="muted">ルームを作成すると6桁のルームIDが発行されます。相手にIDを共有してください。</p></div>
 <div class="lobby-box"><h2>JOIN ROOM</h2><div class="field"><label>ROOM ID</label><input id="roomInput" maxlength="6" inputmode="numeric" placeholder="例: 482915"></div><button id="joinRoom">ルームに参加</button> <button id="lobbyBack" class="small-link">戻る</button><div id="lobbyStatus" class="status"></div></div>
@@ -455,7 +455,7 @@ const SUPABASE_ANON_KEY='sb_publishable_0rswfUUX0fN26G1Z7uWe9Q_aeCAaeS9';
 const COLS=10,ROWS=20,SIZE=30;
 const pieces={I:[[1,1,1,1]],O:[[1,1],[1,1]],T:[[0,1,0],[1,1,1]],L:[[0,0,1],[1,1,1]],J:[[1,0,0],[1,1,1]],S:[[0,1,1],[1,1,0]],Z:[[1,1,0],[0,1,1]]};
 const colors={I:'#00f7ff',O:'#ffe600',T:'#c400ff',L:'#ff8800',J:'#0066ff',S:'#00ff88',Z:'#ff0044'};
-let sb=null,authUser=null,myProfile=null,isAdmin=false,adminAccounts=[],channel=null,queueChannel=null,queueTimer=null,roomId='',playerId=crypto.randomUUID(),playerName='PLAYER',opponentId=null,opponentUserId=null,opponentName='OPPONENT',isHost=false,started=false,finished=false,gameMode='solo',onlineKind='',cpuMode=false,cpuClock=0,cpuAI=null,rankCheckPending=false,rankRoomValidated=false,resultRecorded=false,onlineAttackRule='items',remote={board:Array.from({length:ROWS},()=>Array(COLS).fill(0)),score:0,lines:0,combo:0,gameOver:false};
+let sb=null,authUser=null,myProfile=null,isAdmin=false,adminAccounts=[],channel=null,queueChannel=null,queueTimer=null,roomId='',playerId=crypto.randomUUID(),playerName='PLAYER',opponentId=null,opponentUserId=null,opponentName='OPPONENT',isHost=false,started=false,finished=false,gameMode='solo',onlineKind='',cpuMode=false,cpuClock=0,cpuAI=null,rankCheckPending=false,rankRoomValidated=false,resultRecorded=false,pendingOpponentScore = null,onlineAttackRule='items',remote={board:Array.from({length:ROWS},()=>Array(COLS).fill(0)),score:0,lines:0,combo:0,gameOver:false};
 // ========================================
 // SOLO ITEM SYSTEM
 // ========================================
@@ -880,7 +880,11 @@ if(gameMode === 'online' && (cpuMode || channel)){
   }
 }
  }else{combo=0;backToBack=false}
- updateUI();lastMoveRotate=false;
+ updateUI();
+lastMoveRotate=false;
+
+// 相手がゲームオーバー済みならスコアを比較
+checkPendingScoreVictory();
 }
 function updateUI(){
  $('score').textContent=score;
@@ -966,7 +970,53 @@ function endGame(){
 function showResult(title,msg){
  $('resultTitle').textContent=title;$('resultText').textContent=msg;$('result').style.display='flex';
 }
+// 相手のゲームオーバー時のスコアを記録して勝敗を判定
+function handleOpponentGameOver(opponentScore){
+  if(finished) return;
 
+  const target = Math.max(0, Number(opponentScore) || 0);
+  pendingOpponentScore = target;
+
+  // 自分がすでに相手のスコアを上回っている
+  if(score > pendingOpponentScore){
+    finishScoreVictory();
+    return;
+  }
+
+  // まだ上回っていないため、プレイを続行
+  effectText = 'SCORE BATTLE: ' + target;
+  effectTimer = 100;
+  status('lobbyStatus', '相手はゲームオーバー。スコア ' + target + ' を超えると勝利です！');
+}
+
+// スコアが更新されたときに呼び出す
+function checkPendingScoreVictory(){
+  if(pendingOpponentScore === null || finished) return;
+
+  if(score > pendingOpponentScore){
+    finishScoreVictory();
+  }
+}
+
+// 最終的な勝利処理
+function finishScoreVictory(){
+  if(finished) return;
+
+  pendingOpponentScore = null;
+  finished = true;
+  gameOver = true;
+
+  publishState();
+
+  if(!cpuMode){
+    recordMatchResult(true);
+  }
+
+  showResult(
+    'VICTORY',
+    '相手のスコアを上回りました！あなたの勝ちです！'
+  );
+}
 function drawCell(cx,cy,color,ghost=false,target=ctx){
  const px=cx*SIZE,py=cy*SIZE;
  target.save();target.globalAlpha=ghost?.25:1;
@@ -1179,11 +1229,9 @@ function applyGarbageToCPU(lines){
     ))
   ){
     remote.gameOver = true;
-    remote.piece = null;
-    finished = true;
+remote.piece = null;
 
-    recordMatchResult(true);
-    showResult('VICTORY', 'CPUがゲームオーバーになりました！');
+handleOpponentGameOver(remote.score);
   }
 
   drawEnemy();
@@ -1232,10 +1280,29 @@ async function connectAndJoin(code,host,roomRule=onlineAttackRule){if(!sb){statu
  channel.on('presence',{event:'sync'},async()=>{const state=channel.presenceState();const ids=Object.keys(state);const others=ids.filter(id=>id!==playerId);if(ids.length>2){status('lobbyStatus','このルームは満員です（最大2人）');await sb.removeChannel(channel);channel=null;return}if(others.length){opponentId=others[0];const meta=state[opponentId]?.[0]||{};opponentName=meta.name||'OPPONENT';opponentUserId=meta.userId||null;
  if(onlineKind==='rank'){const ok=await validateRankOpponent(opponentUserId);if(!ok){if(channel){await sb.removeChannel(channel);channel=null}return}}
  const hostId=isHost?playerId:opponentId,memberId=isHost?opponentId:playerId;const hostMeta=state[hostId]?.[0]||{},memberMeta=state[memberId]?.[0]||{};onlineAttackRule=resolveItemRule(hostMeta.rulePreference||'items',memberMeta.rulePreference||'items',hostId,memberId);$('enemyName').textContent=opponentName;$('connection').textContent='相手と接続';status('lobbyStatus','対戦相手が参加しました。決定ルール：'+itemRuleLabel(onlineAttackRule));startMatch()}else{$('enemyName').textContent='WAITING...';$('connection').textContent='相手を待っています';status('lobbyStatus','ルームを作成しました。ROOM IDを相手に共有してください。')}});
- channel.on('broadcast',{event:'state'},({payload})=>receiveState(payload));channel.on('broadcast',{event:'attack'},({payload})=>receiveAttack(payload));channel.on('broadcast',{event:'item_use'},({payload})=>receiveItemUse(payload));channel.on('broadcast',{event:'game_end'},({payload})=>{if(payload?.from!==playerId&&!finished){finished=true;gameOver=true;recordMatchResult(true);showResult('VICTORY','相手がゲームオーバーになりました。あなたの勝ちです！')}});channel.on('broadcast',{event:'restart'},({payload})=>{if(payload?.from!==playerId){started=true;finished=false;resultRecorded=false;initGame();resetRemote();$('result').style.display='none';setView('game');status('lobbyStatus','再戦を開始しました')}});
+ channel.on('broadcast',{event:'state'},({payload})=>receiveState(payload));channel.on('broadcast',{event:'attack'},({payload})=>receiveAttack(payload));channel.on('broadcast',{event:'item_use'},({payload})=>receiveItemUse(payload));channel.on('broadcast',{event:'game_end'},({payload})=>{
+  if(!payload || payload.from === playerId || finished) return;
+
+  handleOpponentGameOver(payload.score);
+});channel.on('broadcast',{event:'restart'},({payload})=>{if(payload?.from!==playerId){started=true;
+finished=false;
+resultRecorded=false;
+pendingOpponentScore=null;
+initGame();resetRemote();$('result').style.display='none';setView('game');status('lobbyStatus','再戦を開始しました')}});
  channel.subscribe(async s=>{if(s==='SUBSCRIBED'){await channel.track({name:playerName,userId:authUser?.id||null,joinedAt:Date.now(),rulePreference:onlineAttackRule,rank:onlineKind==='rank'?(myProfile?.rating||1000):null,rankBand:onlineKind==='rank'?rankName(Number(myProfile?.rating)||1000):null});$('roomLabel').textContent='ROOM '+roomId;gameMode='online';$('modeLabel').textContent=(onlineKind||'FRIEND').toUpperCase();setView('game');$('myName').textContent=playerName;status('lobbyStatus','接続しました。希望ルール：'+itemRuleLabel(onlineAttackRule)+'。相手の参加を待っています...')}})
 }
-function startMatch(){soloItemMode=false;if(started&&gameMode==='online'&&!finished)return;started=true;finished=false;resultRecorded=false;cpuMode=false;$('modeLabel').textContent=(onlineKind||'FRIEND').toUpperCase()+' · '+(onlineAttackRule==='noitems'?'ITEM OFF':'ITEM ON');$('soloItemPanel').style.display=onlineAttackRule==='items'?'block':'none';$('gameArea').querySelector('.arena').classList.remove('single');initGame();resetRemote();setView('game');$('myName').textContent=playerName;$('enemyName').textContent=opponentName;$('connection').textContent='対戦中';publishState()}
+function startMatch(){
+  soloItemMode = false;
+
+  if(started && gameMode === 'online' && !finished) return;
+
+  pendingOpponentScore = null;
+
+  started = true;
+  finished = false;
+  resultRecorded = false;
+  cpuMode = false;
+
 function generateRoom(){return String(Math.floor(100000+Math.random()*900000))}
 async function openRankLobby(){
  if(!initSupabase())return;
@@ -1280,33 +1347,10 @@ function openLocal(mode,itemMode=false){$('configTestExit').style.display='none'
     ? (soloItemMode?'SOLO · ITEM ON':'SOLO · ITEM OFF')
     : 'LOCAL MULTI';$('soloItemPanel').style.display =
   soloItemMode ? 'block' : 'none';$('enemyName').textContent='';$('connection').textContent='LOCAL';$('roomLabel').textContent='';$('gameArea').querySelector('.arena').classList.toggle('single',mode==='solo');$('gameSideDummy');setView('game');$('myName').textContent=playerName;resetRemote();initGame();if(mode==='multi'){opponentName='CPU';cpuMode=true;$('enemyName').textContent='CPU';$('connection').textContent='CPU BATTLE';$('gameArea').querySelector('.arena').classList.remove('single')} }
-async function queueFor(kind){if(!initSupabase())return;if(kind==='rank'&&!authUser){setView('account');status('authStatus','ランクマッチにはログインが必要です。');return}onlineKind=kind;gameMode='online';cpuMode=false;status('lobbyStatus',kind.toUpperCase()+' マッチング中...');setView('lobby');if(queueChannel){await sb.removeChannel(queueChannel);queueChannel=null}queueChannel=sb.channel('blocks-neon-queue-'+kind,{config:{presence:{key:playerId},broadcast:{self:false}}});queueChannel.on('presence',{event:'sync'},async()=>{if(!queueChannel)return;const ids=Object.keys(queueChannel.presenceState()).sort();if(ids.length>=2&&ids.includes(playerId)){const pair=ids.slice(0,2);if(!pair.includes(playerId))return;const code=''+Array.from(pair.join('').replace(/-/g,'')).reduce((a,c)=>((a*31+c.charCodeAt(0))>>>0),7).toString().slice(-6).padStart(6,'0');if(queueTimer){clearTimeout(queueTimer);queueTimer=null}const host=pair[0]===playerId;const hostMeta=(queueChannel.presenceState()[pair[0]]||[])[0]||{};const memberMeta=(queueChannel.presenceState()[pair[1]]||[])[0]||{};const sharedRule=resolveItemRule(hostMeta.rulePreference||'items',memberMeta.rulePreference||'items',pair[0],pair[1]);await sb.removeChannel(queueChannel);queueChannel=null;connectAndJoin(code,host,sharedRule)}});queueChannel.subscribe(async st=>{if(st==='SUBSCRIBED'){await queueChannel.track({name:playerName,userId:authUser?.id||null,kind,rulePreference:onlineAttackRule,at:Date.now()});status('lobbyStatus','対戦相手を探しています...');if(kind === 'free'){
-  queueTimer = setTimeout(async () => {
-    if(started) return;
-
-    if(queueChannel){
-      try{
-        await sb.removeChannel(queueChannel);
-      }catch(e){}
-      queueChannel = null;
-    }
-
-    const accepted = confirm(
-      '対戦相手が見つかりませんでした。\n\nCPUと戦いますか？'
-    );
-
-    if(accepted){
-      startCPUFallback();
-    }else{
-      setView('onlineMenu');
-      status('lobbyStatus','CPU戦はキャンセルされました。');
-    }
-
-  },15000);
-}}});}
+async function queueFor(kind){if(!initSupabase())return;if(kind==='rank'&&!authUser){setView('account');status('authStatus','ランクマッチにはログインが必要です。');return}onlineKind=kind;gameMode='online';cpuMode=false;status('lobbyStatus',kind.toUpperCase()+' マッチング中...');setView('lobby');if(queueChannel){await sb.removeChannel(queueChannel);queueChannel=null}queueChannel=sb.channel('blocks-neon-queue-'+kind,{config:{presence:{key:playerId},broadcast:{self:false}}});queueChannel.on('presence',{event:'sync'},async()=>{if(!queueChannel)return;const ids=Object.keys(queueChannel.presenceState()).sort();if(ids.length>=2&&ids.includes(playerId)){const pair=ids.slice(0,2);if(!pair.includes(playerId))return;const code=''+Array.from(pair.join('').replace(/-/g,'')).reduce((a,c)=>((a*31+c.charCodeAt(0))>>>0),7).toString().slice(-6).padStart(6,'0');if(queueTimer){clearTimeout(queueTimer);queueTimer=null}const host=pair[0]===playerId;const hostMeta=(queueChannel.presenceState()[pair[0]]||[])[0]||{};const memberMeta=(queueChannel.presenceState()[pair[1]]||[])[0]||{};const sharedRule=resolveItemRule(hostMeta.rulePreference||'items',memberMeta.rulePreference||'items',pair[0],pair[1]);await sb.removeChannel(queueChannel);queueChannel=null;connectAndJoin(code,host,sharedRule)}});queueChannel.subscribe(async st=>{if(st==='SUBSCRIBED'){await queueChannel.track({name:playerName,userId:authUser?.id||null,kind,rulePreference:onlineAttackRule,at:Date.now()});status('lobbyStatus','対戦相手を探しています...');}});}
 
 // CPUは盤面を実際に積み上げ、候補配置を評価して手を選ぶ。
-// 反応時間・横移動・落下に小さな揺らぎを加え、機械的すぎないテンポにする。
+// 反応時間と横移動に小さな揺らぎを加え、狙いを定めてからハードドロップする。
 function cpuRotate(shape){return shape[0].map((_,i)=>shape.map(row=>row[i]).reverse())}
 function cpuFits(testBoard,shape,px,py){
  for(let sy=0;sy<shape.length;sy++)for(let sx=0;sx<shape[sy].length;sx++)if(shape[sy][sx]){
@@ -1358,20 +1402,22 @@ function cpuEvaluate(testBoard, cleared){
   }
 
   // 複数ライン消去を強く評価
+  // ライン消去を最優先しつつ、穴や高い積み上がりも避ける。
+  // 以前の評価値では安全な配置を優先しすぎて、消せる列を残すことがあった。
   const clearBonus = [
     0,
-    0,
-    180,
-    480,
-    1100
-  ][Math.min(cleared, 4)] || 1100;
+    1500,
+    3200,
+    5400,
+    7800
+  ][Math.min(cleared, 4)] || 7800;
 
   return (
     clearBonus
-    - holes * 8.5
-    - aggregate * 0.42
-    - bump * 0.55
-    - wells * 0.2
+    - holes * 24
+    - aggregate * 0.9
+    - bump * 0.8
+    - wells * 0.5
   );
 }
 function cpuFindMove(piece){
@@ -1398,7 +1444,14 @@ function cpuFindMove(piece){
 function cpuSpawn(){
  const name=STANDARD_PIECES[Math.floor(Math.random()*STANDARD_PIECES.length)];
  const piece={name,shape:pieces[name].map(r=>r.slice()),x:3,y:0};
- if(!cpuFits(remote.board,piece.shape,piece.x,piece.y)){remote.gameOver=true;drawEnemy();return}
+ if(!cpuFits(remote.board,piece.shape,piece.x,piece.y)){
+  remote.gameOver = true;
+  remote.piece = null;
+  drawEnemy();
+
+  handleOpponentGameOver(remote.score);
+  return;
+}
  remote.piece=piece;
  cpuAI={phase:'think',wait:420+Math.random()*560,plan:cpuFindMove(piece),moveClock:0,dropClock:0,dropDelay:55+Math.random()*45};
  drawEnemy();
@@ -1446,11 +1499,12 @@ function cpuLockPiece(){
       (scores[cleared] || 900) +
       remote.combo * 35;
 
-    // CPUからプレイヤーへお邪魔ブロックを送る
-    const attack = garbageAttackForLines(cleared);
+    // CPUからプレイヤーへお邪魔ブロックを送る。
+    // CPU戦では1ライン消去から攻撃し、消去数に応じて量を増やす。
+    const cpuAttack = Math.min(6, cleared);
 
-    if(attack > 0 && cpuMode){
-      applyGarbageToPlayer(attack, 'CPU');
+    if(cpuAttack > 0 && cpuMode){
+      applyGarbageToPlayer(cpuAttack, 'CPU');
     }
 
     effectText = `CPU CLEAR ${cleared} LINE`;
@@ -1476,7 +1530,19 @@ function updateCPU(delta){
  const ai=cpuAI;ai.wait-=delta;
  if(ai.phase==='think'){
   if(ai.wait<=0){
-   if(ai.plan?.shape)remote.piece.shape=ai.plan.shape.map(row=>row.slice());
+   if(ai.plan?.shape){
+    remote.piece.shape=ai.plan.shape.map(row=>row.slice());
+   }else{
+    // 候補が見つからない場合も、現在の形で置ける位置を探す。
+    let fallbackX=remote.piece.x;
+    for(let x=0;x<COLS-remote.piece.shape[0].length+1;x++){
+     if(cpuFits(remote.board,remote.piece.shape,x,remote.piece.y)){
+      fallbackX=x;
+      break;
+     }
+    }
+    ai.plan={x:fallbackX};
+   }
    ai.phase='move';ai.moveClock=0;drawEnemy();
   }
   return;
@@ -1488,17 +1554,25 @@ function updateCPU(delta){
    ai.moveClock=0;
    if(remote.piece.x<target&&cpuFits(remote.board,remote.piece.shape,remote.piece.x+1,remote.piece.y))remote.piece.x++;
    else if(remote.piece.x>target&&cpuFits(remote.board,remote.piece.shape,remote.piece.x-1,remote.piece.y))remote.piece.x--;
-   else if(remote.piece.x===target)ai.phase='drop';
+   else if(remote.piece.x===target){
+    // 狙いの列に到達したら短く照準を合わせてからハードドロップ
+    ai.phase='aim';
+    ai.aimClock=0;
+    ai.aimDelay=140+Math.random()*220;
+   }
    drawEnemy();
   }
   return;
  }
- if(ai.phase==='drop'){
-  ai.dropClock+=delta;
-  if(ai.dropClock>ai.dropDelay){
-   ai.dropClock=0;
-   if(cpuFits(remote.board,remote.piece.shape,remote.piece.x,remote.piece.y+1)){remote.piece.y++;drawEnemy()}
-   else{cpuLockPiece()}
+ if(ai.phase==='aim'){
+  ai.aimClock+=delta;
+  if(ai.aimClock>=ai.aimDelay){
+   // CPUもハードドロップ：着地点まで一気に落として固定
+   while(cpuFits(remote.board,remote.piece.shape,remote.piece.x,remote.piece.y+1)){
+    remote.piece.y++;
+   }
+   drawEnemy();
+   cpuLockPiece();
   }
  }
 }
