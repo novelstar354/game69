@@ -11,7 +11,7 @@
 header{height:58px;display:flex;align-items:center;justify-content:center;border-bottom:1px solid #153347;background:#050914cc;position:sticky;top:0;z-index:5;backdrop-filter:blur(12px)}h1{margin:0;font-size:22px;letter-spacing:4px;color:var(--neon);text-shadow:0 0 16px #00dfff}
 button,input{font:inherit}button{border:1px solid #00ddeb;background:linear-gradient(135deg,#073347,#081a2a);color:#eaffff;border-radius:9px;padding:11px 15px;cursor:pointer;box-shadow:0 0 12px #00dfff22;transition:.15s}button:hover{filter:brightness(1.25);box-shadow:0 0 18px #00dfff55}button:disabled{opacity:.45;cursor:not-allowed}input{width:100%;padding:12px;border-radius:8px;border:1px solid #315064;background:#050d18;color:#fff;outline:none}input:focus{border-color:var(--neon);box-shadow:0 0 12px #00eaff33}
 #setup{display:none}.setup-card{width:min(560px,100%);border:1px solid #087c91;border-radius:18px;padding:22px;background:linear-gradient(145deg,#0d1b2b,#050a14);box-shadow:0 0 45px #00dfff22}.setup-card h2{color:var(--neon);margin:0 0 8px}.muted{color:#8da8ba;font-size:13px;line-height:1.6}.field{margin:13px 0}.field label{display:block;font-size:12px;color:#9bb8c9;margin-bottom:6px}.actions{display:flex;gap:9px;flex-wrap:wrap}.actions button{flex:1}.status{min-height:22px;margin-top:12px;color:#9fefff;font-size:13px;white-space:pre-wrap}.small-link{border:0;background:none;box-shadow:none;color:#83dce8;text-decoration:underline;padding:5px}
-#lobby{max-width:850px;margin:22px auto;padding:0 14px;display:none}.lobby-box{:var(--panel);border:1px solid #18394e;border-radius:16px;padding:18px;margin-bottom:14px}.lobby-box h2{margin:0 0 12px;color:var(--neon);font-size:18px}.room-code{font-size:32px;letter-spacing:7px;text-align:center;color:#fff;text-shadow:0 0 14px var(--neon);padding:10px}.rowline{display:flex;align-items:center;justify-content:space-between;gap:10px}.player-pill{padding:8px 12px;border-radius:20px;background:#102b3b;color:#bafaff;font-size:13px}.player-pill.p2{background:#351332;color:#ffc5f2}
+#lobby{max-width:850px;margin:22px auto;padding:0 14px;display:none}.lobby-box{background:var(--panel);border:1px solid #18394e;border-radius:16px;padding:18px;margin-bottom:14px}.lobby-box h2{margin:0 0 12px;color:var(--neon);font-size:18px}.room-code{font-size:32px;letter-spacing:7px;text-align:center;color:#fff;text-shadow:0 0 14px var(--neon);padding:10px}.rowline{display:flex;align-items:center;justify-content:space-between;gap:10px}.player-pill{padding:8px 12px;border-radius:20px;background:#102b3b;color:#bafaff;font-size:13px}.player-pill.p2{background:#351332;color:#ffc5f2}
 #gameArea{display:none;padding:12px 14px 30px}.versus{display:flex;justify-content:center;align-items:center;gap:16px;margin:2px auto 12px;max-width:900px}.versus .name{font-size:13px;letter-spacing:2px;color:var(--neon)}.versus .name.op{color:var(--pink)}.versus .vs{font-weight:bold;color:#9aafc0}.arena{display:flex;align-items:flex-start;justify-content:center;gap:14px;max-width:1000px;margin:auto}.game-side{display:flex;gap:10px;align-items:flex-start}.game-side.opponent{opacity:.94}.board-wrap{position:relative}.board-wrap canvas{display:block;background:#02040a;border:1px solid #194052;border-radius:9px;box-shadow:0 0 22px #00dfff35;width:min(36vw,300px);height:auto;aspect-ratio:1/2}.opponent canvas{box-shadow:0 0 22px #ff36d135;border-color:#64245d}.stats{width:110px;background:var(--panel);border:1px solid #18394e;border-radius:12px;padding:10px;text-align:center}.stats .caption{font-size:10px;letter-spacing:2px;color:#8caabd}.stats .value{font-size:23px;font-weight:bold;margin:3px 0 12px}.mini{width:100%;height:auto;background:#02040a;border-radius:6px;margin:4px 0 10px}.opponent .stats .value{color:#ffc0f0}.local .stats .value{color:#bafaff}.mobile-controls{display:none;max-width:460px;margin:14px auto 0;grid-template-columns:repeat(5,1fr);gap:7px}.mobile-controls button{padding:13px 2px;font-size:17px;touch-action:manipulation}.mobile-controls .wide{grid-column:span 2}.footnote{text-align:center;color:#7893a5;font-size:11px;margin-top:12px}
 #result{display:none;position:fixed;inset:0;z-index:15;background:#020611d9;align-items:center;justify-content:center;padding:20px}.result-card{text-align:center;background:#0b1728;border:1px solid #1b8291;border-radius:18px;padding:28px;min-width:min(340px,100%);box-shadow:0 0 35px #00eaff33}.result-card h2{color:var(--neon);font-size:30px;margin:0 0 8px}#resultText{color:#d8e8ef;margin-bottom:18px}
 @media(max-width:700px){header{height:50px}h1{font-size:18px}.arena{gap:7px}.game-side{gap:5px}.board-wrap canvas{width:calc((100vw - 170px)/2);max-width:210px}.stats{width:72px;padding:7px 4px}.stats .value{font-size:17px;margin-bottom:8px}.stats .caption{font-size:8px}.versus{gap:8px}.mobile-controls{display:grid}.footnote{font-size:10px}}
@@ -22,6 +22,11 @@ button,input{font:inherit}button{border:1px solid #00ddeb;background:linear-grad
 .logo{font-size:clamp(34px,8vw,58px);letter-spacing:6px;color:var(--neon);text-shadow:0 0 24px #00dfff; margin:5px 0 8px}
 .menu-sub{color:#8aa6b9;letter-spacing:3px;font-size:11px;margin-bottom:25px}
 .menu-buttons{display:grid;gap:11px}.menu-buttons button{padding:16px;font-size:17px;letter-spacing:2px}
+.cpu-difficulty-box{text-align:left;padding:13px 14px;border:1px solid #24556a;border-radius:12px;background:#071321}
+.cpu-difficulty-box label{display:block;color:#9fefff;font-size:11px;letter-spacing:2px;margin-bottom:8px;font-weight:bold}
+.cpu-difficulty-box select{width:100%;padding:12px;border:1px solid #28758a;border-radius:8px;background:#050d18;color:#fff;font:inherit;outline:none}
+.cpu-difficulty-box select:focus{border-color:var(--neon);box-shadow:0 0 12px #00eaff33}
+.cpu-difficulty-box p{margin:8px 0 0;color:#7898aa;font-size:11px;line-height:1.5}
 .menu-buttons .pink{border-color:#a32b8c;background:linear-gradient(135deg,#40123d,#170d24)}
 .menu-buttons .subtle{background:#0a1725;border-color:#315064}
 .menu-note{color:#718b9d;font-size:11px;line-height:1.7;margin-top:18px}
@@ -394,9 +399,19 @@ button,input{font:inherit}button{border:1px solid #00ddeb;background:linear-grad
   <button id="rankMode">RANK MATCH</button>
   <button id="freeMode" class="pink">FREE MATCH</button>
   <button id="friendMode" class="subtle">FRIEND MATCH</button>
+  <div class="cpu-difficulty-box">
+    <label for="cpuDifficulty">CPU DIFFICULTY</label>
+    <select id="cpuDifficulty" aria-label="CPUの難易度">
+      <option value="easy">EASY</option>
+      <option value="normal">NORMAL</option>
+      <option value="hard">HARD</option>
+      <option value="expert">EXPERT</option>
+    </select>
+    <p id="cpuDifficultyDesc">標準的な速度と2手先読みで対戦します。</p>
+  </div>
   <button id="instantCpuMatch" class="pink">CPU MATCH</button>
   <button id="onlineBack" class="subtle">戻る</button>
-</div><p class="menu-note">ランク：ルームIDで参加。自分と同じランク帯の相手とのみ対戦できます。<br>フリー：プレイヤー同士の対戦（CPU戦なし）<br>フレンド：ルームIDで友達と対戦</p></div></section>
+</div><p class="menu-note">ランク：ルームIDで参加。自分と同じランク帯の相手とのみ対戦できます。<br>フリー：プレイヤー同士の対戦（CPU戦なし）<br>フレンド：ルームIDで友達と対戦<br>CPU MATCH：上の難易度を選んでCPUと対戦</p></div></section>
 <section id="lobby">
 <div class="lobby-box"><h2>ROOM MATCH</h2><div class="field"><label for="roomAttackRule">対戦ルールの希望</label><select id="roomAttackRule" style="width:100%;padding:11px;background:#07101c;border:1px solid #315064;border-radius:8px;color:#fff"><option value="items">アイテムあり</option><option value="noitems">アイテムなし</option></select><p class="muted" style="margin:6px 0 0">ホストとメンバーの希望が違う場合は、抽選で最終ルールを決定します。</p></div><div class="actions"><button id="createRoom">ルームを作成</button></div><p class="muted">ルームを作成すると6桁のルームIDが発行されます。相手にIDを共有してください。</p></div>
 <div class="lobby-box"><h2>JOIN ROOM</h2><div class="field"><label>ROOM ID</label><input id="roomInput" maxlength="6" inputmode="numeric" placeholder="例: 482915"></div><button id="joinRoom">ルームに参加</button> <button id="lobbyBack" class="small-link">戻る</button><div id="lobbyStatus" class="status"></div></div>
@@ -455,7 +470,7 @@ const SUPABASE_ANON_KEY='sb_publishable_0rswfUUX0fN26G1Z7uWe9Q_aeCAaeS9';
 const COLS=10,ROWS=20,SIZE=30;
 const pieces={I:[[1,1,1,1]],O:[[1,1],[1,1]],T:[[0,1,0],[1,1,1]],L:[[0,0,1],[1,1,1]],J:[[1,0,0],[1,1,1]],S:[[0,1,1],[1,1,0]],Z:[[1,1,0],[0,1,1]]};
 const colors={I:'#00f7ff',O:'#ffe600',T:'#c400ff',L:'#ff8800',J:'#0066ff',S:'#00ff88',Z:'#ff0044'};
-let sb=null,authUser=null,myProfile=null,isAdmin=false,adminAccounts=[],channel=null,queueChannel=null,queueTimer=null,roomId='',playerId=crypto.randomUUID(),playerName='PLAYER',opponentId=null,opponentUserId=null,opponentName='OPPONENT',isHost=false,started=false,finished=false,gameMode='solo',onlineKind='',cpuMode=false,cpuClock=0,cpuAI=null,rankCheckPending=false,rankRoomValidated=false,resultRecorded=false,pendingOpponentScore = null,onlineAttackRule='items',remote={board:Array.from({length:ROWS},()=>Array(COLS).fill(0)),score:0,lines:0,combo:0,gameOver:false};
+let sb=null,authUser=null,myProfile=null,isAdmin=false,adminAccounts=[],channel=null,queueChannel=null,queueTimer=null,roomId='',playerId=crypto.randomUUID(),playerName='PLAYER',opponentId=null,opponentUserId=null,opponentName='OPPONENT',isHost=false,started=false,finished=false,gameMode='solo',onlineKind='',cpuMode=false,cpuClock=0,cpuAI=null,cpuNextName=null,cpuDifficulty=(localStorage.getItem("bn_cpu_difficulty")||"normal"),rankCheckPending=false,rankRoomValidated=false,resultRecorded=false,pendingOpponentScore = null,onlineAttackRule='items',remote={board:Array.from({length:ROWS},()=>Array(COLS).fill(0)),score:0,lines:0,combo:0,gameOver:false};
 // ========================================
 // SOLO ITEM SYSTEM
 // ========================================
@@ -1265,7 +1280,7 @@ function receiveAttack(p){
 }
 function receiveItemUse(p){if(!p||p.from===playerId||gameMode!=='online')return;effectText='OPPONENT ITEM: '+(p.itemName||'ITEM');effectTimer=40;draw()}
 function sendResult(won,scoreVal){send('game_end',{won,score:scoreVal})}
-function resetRemote(){remote={board:Array.from({length:ROWS},()=>Array(COLS).fill(0)),score:0,lines:0,combo:0,gameOver:false,piece:null};cpuAI=null;cpuClock=0;drawEnemy()}
+function resetRemote(){remote={board:Array.from({length:ROWS},()=>Array(COLS).fill(0)),score:0,lines:0,combo:0,gameOver:false,piece:null};cpuAI=null;cpuNextName=null;cpuClock=0;drawEnemy()}
 function resolveItemRule(hostPref,memberPref,hostId,memberId){
  const h=hostPref==='noitems'?'noitems':'items', m=memberPref==='noitems'?'noitems':'items';
  if(h===m)return h;
@@ -1297,12 +1312,23 @@ function startMatch(){
   if(started && gameMode === 'online' && !finished) return;
 
   pendingOpponentScore = null;
-
   started = true;
   finished = false;
   resultRecorded = false;
   cpuMode = false;
+
+  // 対戦開始時に盤面を初期化する。後続の画面イベント登録は
+  // startMatchの外側で実行される必要がある。
+  initGame();
+  resetRemote();
+  $('result').style.display = 'none';
+  setView('game');
+  $('myName').textContent = playerName;
+  $('enemyName').textContent = opponentName;
+  $('connection').textContent = '相手と接続';
+  publishState();
 }
+
 function generateRoom(){return String(Math.floor(100000+Math.random()*900000))}
 async function openRankLobby(){
  if(!initSupabase())return;
@@ -1360,89 +1386,113 @@ function cpuFits(testBoard,shape,px,py){
  }
  return true;
 }
+function cpuDifficultyConfig(){
+ const configs={
+  easy:{think:700,thinkJitter:350,move:88,aim:190,aimJitter:220,noise:950,lookahead:0,mistake:.16,hole:62,depth:4,rough:3.0},
+  normal:{think:320,thinkJitter:180,move:46,aim:95,aimJitter:100,noise:170,lookahead:.48,mistake:.045,hole:115,depth:7.5,rough:7.5},
+  hard:{think:105,thinkJitter:65,move:24,aim:35,aimJitter:35,noise:18,lookahead:.82,mistake:.008,hole:155,depth:9,rough:9.5},
+  expert:{think:35,thinkJitter:25,move:12,aim:8,aimJitter:12,noise:0,lookahead:1,mistake:0,hole:195,depth:11,rough:11}
+ };
+ return configs[cpuDifficulty]||configs.normal;
+}
 function cpuEvaluate(testBoard, cleared){
-  let heights = [];
-  let holes = 0;
-  let aggregate = 0;
-  let bump = 0;
-
-  for(let c = 0; c < COLS; c++){
-    let h = 0;
-    let seen = false;
-
-    for(let r = 0; r < ROWS; r++){
-      if(testBoard[r][c]){
-        if(!seen){
-          h = ROWS - r;
-          seen = true;
+  const cfg=cpuDifficultyConfig();
+  const heights=Array(COLS).fill(0);
+  let holes=0,aggregate=0,bump=0,rowTransitions=0,columnTransitions=0,holeDepth=0,maxHeight=0;
+  for(let c=0;c<COLS;c++){
+    let seen=false;
+    for(let r=0;r<ROWS;r++){
+      if(testBoard[r][c]){if(!seen){heights[c]=ROWS-r;seen=true}}
+      else if(seen){holes++;holeDepth+=ROWS-r}
+    }
+    aggregate+=heights[c];maxHeight=Math.max(maxHeight,heights[c]);
+  }
+  for(let c=0;c<COLS-1;c++)bump+=Math.abs(heights[c]-heights[c+1]);
+  for(let r=0;r<ROWS;r++){
+    let prev=true;
+    for(let c=0;c<COLS;c++){const filled=!!testBoard[r][c];if(filled!==prev)rowTransitions++;prev=filled}
+    if(!prev)rowTransitions++;
+  }
+  for(let c=0;c<COLS;c++){
+    let prev=true;
+    for(let r=0;r<ROWS;r++){const filled=!!testBoard[r][c];if(filled!==prev)columnTransitions++;prev=filled}
+    if(!prev)columnTransitions++;
+  }
+  const lineReward=[0,900,2400,4300,7600][Math.min(cleared,4)]||7600;
+  return lineReward-holes*cfg.hole-holeDepth*(cfg.hole*.07)-aggregate*3.2-bump*cfg.rough-rowTransitions*3-columnTransitions*cfg.depth-maxHeight*5;
+}
+function cpuGetCandidates(board,piece){
+  const candidates=[];
+  let shape=piece.shape.map(r=>r.slice());
+  const seen=new Set();
+  for(let rot=0;rot<4;rot++){
+    const signature=shape.map(r=>r.join('')).join('/');
+    if(!seen.has(signature)){
+      seen.add(signature);
+      const width=shape[0].length;
+      for(let px=0;px<=COLS-width;px++){
+        let py=0;
+        if(!cpuFits(board,shape,px,py)) continue;
+        while(cpuFits(board,shape,px,py+1)) py++;
+        const test=board.map(r=>r.slice());
+        let valid=true;
+        for(let sy=0;sy<shape.length;sy++){
+          for(let sx=0;sx<shape[sy].length;sx++){
+            if(!shape[sy][sx]) continue;
+            const yy=py+sy,xx=px+sx;
+            if(yy<0){valid=false;break;}
+            test[yy][xx]=colors[piece.name];
+          }
+          if(!valid) break;
         }
-      }else if(seen){
-        holes++;
+        if(!valid) continue;
+        let cleared=0;
+        for(let r=ROWS-1;r>=0;r--){
+          if(test[r].every(Boolean)){
+            test.splice(r,1);
+            test.unshift(Array(COLS).fill(0));
+            cleared++;
+            r++;
+          }
+        }
+        candidates.push({x:px,y:py,shape:shape.map(r=>r.slice()),rotation:rot,board:test,cleared,value:cpuEvaluate(test,cleared)});
       }
     }
-
-    heights.push(h);
-    aggregate += h;
+    shape=cpuRotate(shape);
   }
-
-  for(let i = 0; i < COLS - 1; i++){
-    bump += Math.abs(heights[i] - heights[i + 1]);
-  }
-
-  let wells = 0;
-
-  for(let c = 0; c < COLS; c++){
-    const left = c === 0 ? ROWS : heights[c - 1];
-    const right = c === COLS - 1 ? ROWS : heights[c + 1];
-
-    wells += Math.max(
-      0,
-      Math.min(left, right) - heights[c]
-    );
-  }
-
-  // 複数ライン消去を強く評価
-  // ライン消去を最優先しつつ、穴や高い積み上がりも避ける。
-  // 以前の評価値では安全な配置を優先しすぎて、消せる列を残すことがあった。
-  const clearBonus = [
-    0,
-    1500,
-    3200,
-    5400,
-    7800
-  ][Math.min(cleared, 4)] || 7800;
-
-  return (
-    clearBonus
-    - holes * 24
-    - aggregate * 0.9
-    - bump * 0.8
-    - wells * 0.5
-  );
+  return candidates;
 }
-function cpuFindMove(piece){
- let best=null,shape=piece.shape.map(r=>r.slice());
- for(let rot=0;rot<4;rot++){
-  const width=shape[0].length;
-  for(let px=-1;px<=COLS-width;px++){
-   let py=-shape.length;
-   if(!cpuFits(remote.board,shape,px,py))continue;
-   while(cpuFits(remote.board,shape,px,py+1))py++;
-   const test=remote.board.map(r=>r.slice());
-   let valid=true;
-   shape.forEach((row,sy)=>row.forEach((v,sx)=>{if(v){const yy=py+sy,xx=px+sx;if(yy<0)valid=false;else test[yy][xx]=colors[piece.name]}}));
-   if(!valid)continue;
-   let cleared=0;
-   for(let r=ROWS-1;r>=0;r--)if(test[r].every(Boolean)){test.splice(r,1);test.unshift(Array(COLS).fill(0));cleared++;r++}
-   let value=cpuEvaluate(test,cleared)+(Math.random()-0.5)*1.2;
-   if(!best||value>best.value)best={x:px,y:py,shape:shape.map(r=>r.slice()),rotation:rot,board:test,cleared,value};
+function cpuFindMove(piece,nextName=null){
+ const cfg=cpuDifficultyConfig();
+ const candidates=cpuGetCandidates(remote.board,piece);
+ if(!candidates.length)return null;
+ let best=null,bestValue=-Infinity;
+ const nextPiece=(cfg.lookahead>0&&nextName)?{name:nextName,shape:pieces[nextName].map(r=>r.slice())}:null;
+ for(const candidate of candidates){
+  let value=candidate.value;
+  if(nextPiece){
+   const nextCandidates=cpuGetCandidates(candidate.board,nextPiece);
+   if(nextCandidates.length){
+    let nextBest=-Infinity;
+    for(const next of nextCandidates)if(next.value>nextBest)nextBest=next.value;
+    value+=nextBest*cfg.lookahead;
+   }else value-=12000;
   }
-  shape=cpuRotate(shape);
+  value+=(Math.random()-.5)*cfg.noise;
+  candidate.aiValue=value;
+  if(value>bestValue){bestValue=value;best=candidate}
+ }
+ // EASY/NORMALでは、ときどき最善手以外を選び人間らしいミスをする。
+ if(cfg.mistake>0&&Math.random()<cfg.mistake&&candidates.length>1){
+  const sorted=candidates.slice().sort((a,b)=>b.aiValue-a.aiValue);
+  const pool=sorted.slice(Math.max(1,Math.floor(sorted.length*.35)));
+  if(pool.length)best=pool[Math.floor(Math.random()*pool.length)];
  }
  return best;
 }
 function cpuSpawn(){
- const name=STANDARD_PIECES[Math.floor(Math.random()*STANDARD_PIECES.length)];
+ const name=cpuNextName||STANDARD_PIECES[Math.floor(Math.random()*STANDARD_PIECES.length)];
+ cpuNextName=STANDARD_PIECES[Math.floor(Math.random()*STANDARD_PIECES.length)];
  const piece={name,shape:pieces[name].map(r=>r.slice()),x:3,y:0};
  if(!cpuFits(remote.board,piece.shape,piece.x,piece.y)){
   remote.gameOver = true;
@@ -1453,7 +1503,8 @@ function cpuSpawn(){
   return;
 }
  remote.piece=piece;
- cpuAI={phase:'think',wait:420+Math.random()*560,plan:cpuFindMove(piece),moveClock:0,dropClock:0,dropDelay:55+Math.random()*45};
+ const cfg=cpuDifficultyConfig();
+ cpuAI={phase:'think',wait:cfg.think+Math.random()*cfg.thinkJitter,plan:cpuFindMove(piece,cpuNextName),moveClock:0,dropClock:0,dropDelay:Math.max(18,cfg.move)};
  drawEnemy();
 }
 function cpuLockPiece(){
@@ -1550,7 +1601,7 @@ function updateCPU(delta){
  if(ai.phase==='move'){
   ai.moveClock+=delta;
   const target=ai.plan?.x??remote.piece.x;
-  if(ai.moveClock>=(65+Math.random()*30)){
+  if(ai.moveClock>=cpuDifficultyConfig().move){
    ai.moveClock=0;
    if(remote.piece.x<target&&cpuFits(remote.board,remote.piece.shape,remote.piece.x+1,remote.piece.y))remote.piece.x++;
    else if(remote.piece.x>target&&cpuFits(remote.board,remote.piece.shape,remote.piece.x-1,remote.piece.y))remote.piece.x--;
@@ -1558,7 +1609,7 @@ function updateCPU(delta){
     // 狙いの列に到達したら短く照準を合わせてからハードドロップ
     ai.phase='aim';
     ai.aimClock=0;
-    ai.aimDelay=140+Math.random()*220;
+    const cfg=cpuDifficultyConfig();ai.aimDelay=cfg.aim+Math.random()*cfg.aimJitter;
    }
    drawEnemy();
   }
@@ -1606,7 +1657,7 @@ function startCPUFallback(){
   finished=false;
   resultRecorded=false;
   opponentName='NEON CPU';
-  $('modeLabel').textContent='FREE MATCH · CPU';
+  $('modeLabel').textContent='CPU · '+cpuDifficulty.toUpperCase();
   $('soloItemPanel').style.display='none';
   $('enemyName').textContent=opponentName;
   $('connection').textContent='CPU BATTLE';
@@ -2072,6 +2123,23 @@ function update(time=0){
 
   requestAnimationFrame(update);
 }
+
+// CPU難易度設定（端末に保存）
+const cpuDifficultySelect=$('cpuDifficulty');
+const cpuDifficultyDescriptions={
+ easy:'ゆっくり考え、ときどきミスをします。初めてのCPU戦におすすめ。',
+ normal:'標準的な速度と2手先読みで対戦します。',
+ hard:'高速で配置し、穴を避けながら連続攻撃を狙います。',
+ expert:'最速で判断し、精密な盤面評価と2手先読みを行います。'
+};
+if(!['easy','normal','hard','expert'].includes(cpuDifficulty))cpuDifficulty='normal';
+cpuDifficultySelect.value=cpuDifficulty;
+$('cpuDifficultyDesc').textContent=cpuDifficultyDescriptions[cpuDifficulty];
+cpuDifficultySelect.addEventListener('change',()=>{
+ cpuDifficulty=cpuDifficultySelect.value;
+ localStorage.setItem('bn_cpu_difficulty',cpuDifficulty);
+ $('cpuDifficultyDesc').textContent=cpuDifficultyDescriptions[cpuDifficulty];
+});
 
 // プレイヤー名の読み込み
 loadControls();
